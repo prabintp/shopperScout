@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shopperScout · Grocery Offers Compare</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="14" fill="%230b7a55"/%3E%3Cpath d="M21 25v-4.5a8 8 0 0 1 16 0V25" fill="none" stroke="%23fff" stroke-width="3.6" stroke-linecap="round"/%3E%3Cpath d="M13.5 25h31l-2.6 25.4a4 4 0 0 1-4 3.6H20.1a4 4 0 0 1-4-3.6z" fill="%23fff"/%3E%3Ccircle cx="20" cy="38" r="2.7" fill="%23257de0"/%3E%3Ccircle cx="26.5" cy="38" r="2.7" fill="%23f47230"/%3E%3Ccircle cx="33" cy="38" r="2.7" fill="%2300b894"/%3E%3Ccircle cx="44.5" cy="42.5" r="9.5" fill="%230b7a55" stroke="%23ffc53d" stroke-width="4.2"/%3E%3Cpath d="M51.6 49.6 57 55" stroke="%23ffc53d" stroke-width="5.2" stroke-linecap="round"/%3E%3Cpath d="M40.8 39.6a5.4 5.4 0 0 1 4.6-2.6" fill="none" stroke="%23fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/%3E%3C/svg%3E">
+<style>
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --surface-2: #f3f3f3; --line: #e4e4e4;
+    --ink: #191919; --ink-2: #666666; --ink-3: #8a8a8a;
+    --lulu: #257de0; --nesto: #f47230; --safari: #00b894;
+    --best: #006c10; --best-bg: #e6f4e8; --warn-bg: #fff4d6; --warn-ink: #7a5300;
+    --member-bg: #efe9ff; --member-ink: #4b33b5; --hot: #dc3c3d;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --surface-2: #222; --line: #333;
+      --ink: #efefef; --ink-2: #9c9c9c; --ink-3: #777;
+      --lulu: #338ced; --nesto: #e76624; --safari: #00a888;
+      --best: #5fd170; --best-bg: #13301a; --warn-bg: #3a2e0c; --warn-ink: #f5c95a;
+      --member-bg: #2a2246; --member-ink: #b9a9ff; --hot: #eb6263;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--page); color: var(--ink); }
+  header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  .top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 14px 0 10px; }
+  h1 { font-size: 19px; margin: 0; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  h1 .logo { width: 34px; height: 34px; align-self: center; flex: none; }
+  h1 .tagline { font-size: 14px; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+  .sub { color: var(--ink-2); font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-bottom: 12px; }
+  label.ctl { display: flex; flex-direction: column; font-size: 11px; color: var(--ink-2); gap: 2px; }
+  select, input[type=search], input[type=date] {
+    font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 9px; min-height: 34px;
+  }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface);
+    border-radius: 999px; padding: 5px 11px; cursor: pointer; font: inherit; color: var(--ink); min-height: 32px; }
+  .chip[aria-pressed=false] { opacity: .45; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+  main { padding: 20px 0 60px; }
+  section { margin-bottom: 28px; }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  .h2sub { color: var(--ink-2); font-size: 13px; margin: 0 0 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; }
+  .tile .k { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .tile .v { font-size: 26px; font-weight: 650; letter-spacing: -.02em; margin-top: 2px; }
+  .tile .n { font-size: 12px; color: var(--ink-2); }
+  .flyers { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .flyer { padding: 12px 14px; border-top: 4px solid var(--c); }
+  .flyer h3 { margin: 0 0 2px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .flyer ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 12.5px; }
+  .flyer a { color: inherit; }
+  /* comparison table */
+  .tbl { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .tbl th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 10px 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }
+  .tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl tr.grp { cursor: pointer; }
+  .tbl tr.grp:hover td { background: var(--surface-2); }
+  .item-name { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .emoji { font-size: 18px; width: 24px; text-align: center; }
+  .cell .p { font-weight: 650; font-size: 15px; }
+  .cell .u { color: var(--ink-2); font-size: 12px; }
+  .cell .pn { font-size: 12px; color: var(--ink-2); }
+  .cell.best { background: var(--best-bg); border-radius: 8px; }
+  .cell.best .p { color: var(--best); }
+  .cell.none { color: var(--ink-3); font-size: 12px; }
+  .badge { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin: 2px 4px 0 0; white-space: nowrap; }
+  .b-best { background: var(--best); color: var(--surface); }
+  .b-save { background: transparent; color: var(--hot); border: 1px solid currentColor; }
+  .b-lim { background: var(--warn-bg); color: var(--warn-ink); }
+  .b-mem { background: var(--member-bg); color: var(--member-ink); }
+  .b-exp { background: var(--surface-2); color: var(--ink-3); }
+  .bars { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+  .bar-row { display: grid; grid-template-columns: 1fr; position: relative; height: 12px; }
+  .bar { height: 10px; border-radius: 0 4px 4px 0; background: var(--c); margin: 1px 0; }
+  .detail td { background: var(--surface-2); }
+  .detail table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .detail th, .detail td.d { text-align: left; padding: 4px 8px; border: 0; }
+  .detail th { color: var(--ink-2); font-weight: 600; position: static; background: transparent; }
+  .scroll { overflow-x: auto; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .toolbar .grow { flex: 1; min-width: 200px; }
+  .toolbar input[type=search] { width: 100%; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; border: 0; background: var(--surface); color: var(--ink); padding: 6px 11px; cursor: pointer; min-height: 32px; }
+  .seg button[aria-pressed=true] { background: var(--ink); color: var(--surface); }
+  /* promo cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .offer { padding: 11px 12px; border-left: 4px solid var(--c); display: flex; flex-direction: column; gap: 3px; }
+  .offer .st { font-size: 11px; color: var(--ink-2); display: flex; align-items: center; gap: 5px; }
+  .offer .nm { font-weight: 600; font-size: 13.5px; }
+  .offer .sz { font-size: 12px; color: var(--ink-2); }
+  .offer .pr { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+  .offer .pr b { font-size: 18px; }
+  .offer .pr s { color: var(--ink-3); font-size: 12px; }
+  .offer .dt { font-size: 11.5px; color: var(--ink-2); }
+  .offer.expired { opacity: .5; }
+  /* basket */
+  .basket { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr); gap: 12px; }
+  @media (max-width: 800px) { .basket { grid-template-columns: 1fr; } }
+  .picks { padding: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; max-height: 300px; overflow: auto; }
+  .picks .chip[aria-pressed=false] { opacity: .6; }
+  .picks .chip[aria-pressed=true] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .totals { padding: 14px; }
+  .tot-row { display: grid; grid-template-columns: 130px 1fr 90px; gap: 10px; align-items: center; margin: 8px 0; }
+  .tot-row .barwrap { background: var(--surface-2); border-radius: 0 4px 4px 0; height: 14px; }
+  .tot-row .barwrap div { height: 14px; border-radius: 0 4px 4px 0; background: var(--c); }
+  .tot-row .amt { text-align: right; font-weight: 650; }
+  .note { font-size: 12px; color: var(--ink-2); }
+  .tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--surface); font-size: 12px; padding: 7px 9px; border-radius: 6px; max-width: 280px; display: none; }
+  .empty { padding: 24px; text-align: center; color: var(--ink-2); }
+  footer { color: var(--ink-2); font-size: 12px; padding: 20px 0 40px; border-top: 1px solid var(--line); }
+  .sr { position: absolute; left: -9999px; }
+  button { font: inherit; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: 8px; padding: 6px 12px; min-height: 34px; cursor: pointer; font-weight: 600; }
+  .btn:hover { background: var(--surface-2); }
+  .btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .btn.primary:disabled { opacity: .55; cursor: progress; }
+  .btn .count { background: var(--hot); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 6px; min-width: 18px; text-align: center; }
+  .head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* ---------- agent room ---------- */
+  .room { padding: 16px; }
+  .room-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .room-top .meta { font-size: 12.5px; color: var(--ink-2); }
+  .stages { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 10px; align-items: stretch; }
+  @media (max-width: 980px) { .stages { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .stages { grid-template-columns: 1fr; } }
+  .stage { display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .stage > .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 650; display: flex; justify-content: space-between; }
+  .stage > .lbl .arrow { color: var(--ink-3); }
+  .agent { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 11px; background: var(--surface); display: grid; grid-template-columns: 36px 1fr; gap: 4px 10px; transition: border-color .2s, box-shadow .2s; }
+  .agent.working { border-color: var(--ink-2); box-shadow: 0 0 0 3px var(--surface-2); }
+  .agent.done { border-color: var(--best); }
+  .agent.warn { border-color: var(--warn-ink); }
+  .agent.error { border-color: var(--hot); }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; background: var(--c, var(--ink-2)); position: relative; }
+  .avatar .em { position: absolute; right: -5px; bottom: -4px; font-size: 13px; background: var(--surface); border-radius: 50%; width: 19px; height: 19px; display: grid; place-items: center; border: 1px solid var(--line); }
+  .agent.working .avatar::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--c, var(--ink-2)); border-top-color: transparent; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .agent.working .avatar::after { animation: none; border-top-color: var(--c, var(--ink-2)); } }
+  .a-name { font-weight: 650; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .a-role { font-size: 11.5px; color: var(--ink-2); font-weight: 500; }
+  .pill { font-size: 10.5px; font-weight: 650; border-radius: 999px; padding: 1px 7px; background: var(--surface-2); color: var(--ink-2); }
+  .pill.working { background: var(--ink); color: var(--surface); }
+  .pill.done { background: var(--best-bg); color: var(--best); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .pill.error { background: var(--hot); color: #fff; }
+  .a-body { grid-column: 1 / -1; }
+  .a-task { font-size: 12.5px; min-height: 18px; }
+  .prog { height: 4px; background: var(--surface-2); border-radius: 0 4px 4px 0; margin: 6px 0 4px; overflow: hidden; }
+  .prog div { height: 4px; background: var(--c, var(--ink-2)); border-radius: 0 4px 4px 0; transition: width .4s; }
+  .a-log { list-style: none; margin: 0; padding: 0; font: 11.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-2); max-height: 64px; overflow: hidden; }
+  .a-log li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed-wrap { margin-top: 12px; }
+  .feed-wrap summary { cursor: pointer; font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+  .feed { list-style: none; margin: 8px 0 0; padding: 8px 10px; background: var(--surface-2); border-radius: 8px; max-height: 220px; overflow: auto;
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .feed .t { color: var(--ink-3); margin-right: 6px; }
+  .feed .who { font-weight: 700; margin-right: 6px; }
+  .offline { font-size: 12.5px; background: var(--warn-bg); color: var(--warn-ink); padding: 8px 10px; border-radius: 8px; margin-bottom: 12px; }
+  .offline code { font-weight: 700; }
+
+  /* ---------- add-to-list buttons ---------- */
+  .add { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; min-width: 28px; height: 28px; padding: 0 8px;
+    cursor: pointer; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; }
+  .add:hover { border-color: var(--ink-2); }
+  .add[aria-pressed=true] { background: var(--best); border-color: var(--best); color: var(--surface); }
+  .offer { position: relative; }
+  .offer .add { position: absolute; top: 8px; right: 8px; }
+  .offer .nm { padding-right: 34px; }
+  .cell { position: relative; }
+  .cell .add { float: right; margin-left: 6px; height: 24px; min-width: 24px; font-size: 12px; }
+  .totals .actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- shopping list drawer ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 30; display: none; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); background: var(--surface); border-left: 1px solid var(--line); z-index: 31;
+    transform: translateX(105%); transition: transform .25s; display: flex; flex-direction: column; }
+  body.list-open .drawer { transform: none; }
+  body.list-open .scrim { display: block; }
+  .dr-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .dr-head h2 { margin: 0; }
+  .dr-body { flex: 1; overflow: auto; padding: 12px 16px; }
+  .dr-foot { border-top: 1px solid var(--line); padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .addown { display: flex; gap: 6px; margin-bottom: 12px; }
+  .addown input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
+  .lgroup { margin-bottom: 14px; }
+  .lgroup h3 { font-size: 13px; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+  .lgroup h3 .sub { font-weight: 500; }
+  .litem { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 8px; align-items: start; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .litem input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--best); }
+  .litem .nm { font-weight: 600; font-size: 13px; }
+  .litem.done .nm { text-decoration: line-through; color: var(--ink-3); }
+  .litem .meta { font-size: 12px; color: var(--ink-2); }
+  .litem .note-in { grid-column: 2 / -1; font: 12px/1.3 inherit; color: var(--ink); background: transparent; border: 0; border-bottom: 1px dashed var(--line); padding: 3px 0; width: 100%; }
+  .litem .note-in:focus { outline: none; border-bottom-color: var(--ink-2); }
+  .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .qty button { border: 0; background: var(--surface-2); color: var(--ink); width: 26px; height: 26px; cursor: pointer; }
+  .qty span { min-width: 26px; text-align: center; font-weight: 650; font-size: 13px; }
+  .rm { border: 0; background: none; color: var(--ink-3); cursor: pointer; font-size: 16px; padding: 0 2px; }
+  .rm:hover { color: var(--hot); }
+  .ltotal { display: flex; justify-content: space-between; font-weight: 650; }
+  .dr-foot textarea { font: 13px/1.4 inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 64px; resize: vertical; }
+  .dr-foot .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: 8px;
+    font-size: 13px; z-index: 40; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  /* ---------- print: only the shopping list ---------- */
+  #printSheet { display: none; }
+  @media print {
+    body { background: #fff; color: #000; }
+    body > *:not(#printSheet) { display: none !important; }
+    #printSheet { display: block; font: 12pt/1.4 system-ui, sans-serif; }
+    #printSheet h1 { font-size: 18pt; margin: 0 0 2pt; }
+    #printSheet h2 { font-size: 13pt; margin: 14pt 0 4pt; border-bottom: 1pt solid #000; }
+    #printSheet table { width: 100%; border-collapse: collapse; }
+    #printSheet td { padding: 4pt 4pt; border-bottom: .5pt solid #bbb; vertical-align: top; }
+    #printSheet .box { width: 14pt; height: 14pt; border: 1pt solid #000; display: inline-block; }
+    #printSheet .r { text-align: right; white-space: nowrap; }
+    #printSheet .n { font-size: 10pt; color: #444; }
+    #printSheet .notes { margin-top: 14pt; border: 1pt solid #000; padding: 8pt; white-space: pre-wrap; min-height: 60pt; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b7a55"/><path d="M21 25v-4.5a8 8 0 0 1 16 0V25" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M13.5 25h31l-2.6 25.4a4 4 0 0 1-4 3.6H20.1a4 4 0 0 1-4-3.6z" fill="#fff"/><circle cx="20" cy="38" r="2.7" fill="#257de0"/><circle cx="26.5" cy="38" r="2.7" fill="#f47230"/><circle cx="33" cy="38" r="2.7" fill="#00b894"/><circle cx="44.5" cy="42.5" r="9.5" fill="#0b7a55" stroke="#ffc53d" stroke-width="4.2"/><path d="M51.6 49.6 57 55" stroke="#ffc53d" stroke-width="5.2" stroke-linecap="round"/><path d="M40.8 39.6a5.4 5.4 0 0 1 4.6-2.6" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/></svg>shopperScout <span class="tagline">Grocery Offers Compare</span></h1>
+        <div class="sub" id="weekLabel"></div>
+      </div>
+      <div class="head-actions">
+        <div class="chips" id="storeChips" aria-label="Stores"></div>
+        <button class="btn" id="openList" aria-haspopup="dialog">🧾 Shopping list <span class="count" id="listCount">0</span></button>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="ctl">Country
+        <select id="country"><option>UAE</option></select></label>
+      <label class="ctl">Emirate
+        <select id="emirate">
+          <option>Sharjah</option><option disabled>Dubai (coming soon)</option><option disabled>Ajman (coming soon)</option>
+        </select></label>
+      <label class="ctl">Area
+        <select id="area">
+          <option>Muweilah</option><option disabled>Al Nahda (coming soon)</option><option disabled>Rolla (coming soon)</option>
+        </select></label>
+      <label class="ctl">Shopping date
+        <input type="date" id="shopDate"></label>
+      <span class="note" id="dateNote"></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="roomTitle">
+    <div class="card room">
+      <div class="room-top">
+        <div>
+          <h2 id="roomTitle">Scout team</h2>
+          <div class="meta" id="roomMeta">Six agents find this week's flyers, read them and build the comparison below.</div>
+        </div>
+        <button class="btn primary" id="runBtn">▶ Run scout job</button>
+      </div>
+      <div id="roomNote"></div>
+      <div class="stages" id="stages"></div>
+      <details class="feed-wrap" id="feedWrap">
+        <summary>Activity log (<span id="feedCount">0</span>)</summary>
+        <ol class="feed" id="feed"></ol>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section>
+    <h2>Price comparison</h2>
+    <p class="h2sub">Like-for-like items across stores, by price per kg / litre / piece. Green = cheapest on the chosen date. Click a row to see every matching offer.</p>
+    <div class="toolbar">
+      <div class="grow"><input type="search" id="cmpSearch" placeholder="Search: onion, chicken, rice, oil…" aria-label="Search comparison"></div>
+      <select id="cmpCat" aria-label="Category"></select>
+      <div class="seg" id="cmpScope">
+        <button aria-pressed="true" data-v="all">All items</button>
+        <button aria-pressed="false" data-v="multi">In 2+ stores</button>
+      </div>
+    </div>
+    <div class="card scroll">
+      <table class="tbl" id="cmpTable"></table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Basket builder</h2>
+    <p class="h2sub">Pick what you need. Each store's total uses its cheapest matching offer (1 kg / 1 L / 1 pack each). Items a store has no offer on are listed so you know where else to buy them.</p>
+    <div class="basket">
+      <div class="card picks" id="picks"></div>
+      <div class="card totals" id="totals"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Highlighted promotions</h2>
+    <div class="toolbar">
+      <div class="seg" id="promoTab">
+        <button aria-pressed="true" data-v="save">Biggest discounts</button>
+        <button aria-pressed="false" data-v="limited">Limited-day deals</button>
+        <button aria-pressed="false" data-v="member">Member / card prices</button>
+      </div>
+    </div>
+    <div class="grid" id="promos"></div>
+  </section>
+
+  <section>
+    <h2>All offers</h2>
+    <div class="toolbar">
+      <div class="grow"><input type="search" id="allSearch" placeholder="Search all offers" aria-label="Search all offers"></div>
+      <select id="allCat" aria-label="Category"></select>
+      <select id="allSort" aria-label="Sort">
+        <option value="cat">Sort: category</option>
+        <option value="save">Sort: biggest saving</option>
+        <option value="price">Sort: lowest price</option>
+        <option value="end">Sort: ending soonest</option>
+      </select>
+    </div>
+    <div class="grid" id="allOffers"></div>
+  </section>
+
+  <section>
+    <h2>Sources &amp; validity</h2>
+    <div class="flyers" id="flyers"></div>
+  </section>
+</main>
+
+<footer class="wrap" id="foot"></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="listTitle">
+  <div class="dr-head">
+    <div><h2 id="listTitle">🧾 Shopping list</h2><div class="note" id="listSub"></div></div>
+    <button class="btn" id="closeList" aria-label="Close shopping list">✕</button>
+  </div>
+  <div class="dr-body">
+    <form class="addown" id="addOwn">
+      <input id="ownName" placeholder="Add your own item, e.g. bread, detergent" aria-label="Item name" autocomplete="off">
+      <select id="ownStore" aria-label="Store"></select>
+      <button class="btn" type="submit">Add</button>
+    </form>
+    <div id="listBody"></div>
+  </div>
+  <div class="dr-foot">
+    <div class="ltotal"><span>Estimated total</span><span id="listTotal">AED 0</span></div>
+    <textarea id="listNotes" placeholder="Notes for this trip: bring bags, check expiry dates, buy for the weekend…" aria-label="Shopping notes"></textarea>
+    <div class="row">
+      <button class="btn primary" id="printList">🖨 Print</button>
+      <button class="btn" id="copyList">📋 Copy as text</button>
+      <button class="btn" id="shareList" hidden>↗ Share</button>
+      <button class="btn" id="clearList" style="margin-left:auto">Clear</button>
+    </div>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printSheet"></div>
+
+<script src="data.js"></script>
+<script>
+let D = window.OFFERS;
+let S = D.stores;
+const ORDER = ["lulu", "nesto", "safari"];
+const state = {
+  stores: new Set(ORDER),
+  date: null,
+  cmpSearch: "", cmpCat: "", cmpScope: "all", open: new Set(),
+  basket: new Set(["onion", "tomato", "potato", "fresh-chicken", "eggs", "fresh-milk", "basmati", "sunflower-oil", "sugar", "atta"]),
+  promoTab: "save", allSearch: "", allCat: "", allSort: "cat",
+};
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const aed = (n) => n == null ? "–" : "AED " + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, "");
+const fmtD = (iso, opt = { day: "numeric", month: "short" }) => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", opt);
+const basisLabel = { kg: "/kg", l: "/L", pc: "/pc", pack: "/pack" };
+const cssVar = (k) => `var(--${k})`;
+
+function addBtn(o) {
+  const on = inList(o.id);
+  return `<button class="add" data-add="${o.id}" aria-pressed="${on}" title="${on ? "In your shopping list — click to remove" : "Add to shopping list"}" aria-label="${on ? "Remove" : "Add"} ${esc(o.item)} ${on ? "from" : "to"} shopping list">${on ? "✓" : "+"}</button>`;
+}
+function activeOn(o, d) { return o.from <= d && d <= o.to; }
+function daysLeft(o, d) { return Math.round((new Date(o.to) - new Date(d)) / 864e5); }
+function offers() { return D.offers.filter((o) => state.stores.has(o.store)); }
+
+function badges(o, d) {
+  const b = [];
+  if (!activeOn(o, d)) b.push(o.from > d ? `<span class="badge b-exp">Starts ${fmtD(o.from)}</span>` : `<span class="badge b-exp">Ended ${fmtD(o.to)}</span>`);
+  if (o.save) b.push(`<span class="badge b-save">−${o.save}%</span>`);
+  if (o.member) b.push(`<span class="badge b-mem">Member price</span>`);
+  if (o.limited && activeOn(o, d)) b.push(`<span class="badge b-lim">⏱ ${o.from === o.to ? fmtD(o.to) + " only" : "till " + fmtD(o.to)}</span>`);
+  return b.join("");
+}
+
+// ---------- header / controls ----------
+function initControls() {
+  const today = new Date().toISOString().slice(0, 10);
+  const lo = D.week.from, hi = "2026-12-25";
+  state.date = today < lo ? lo : today > hi ? hi : today;
+  const sd = $("#shopDate");
+  sd.min = "2026-12-15"; sd.max = "2026-12-31"; sd.value = state.date;
+  sd.onchange = () => { state.date = sd.value || state.date; render(); };
+  $("#weekLabel").textContent = `Sharjah · Muweilah · Offers for ${fmtD(D.week.from)} – ${fmtD(D.week.to, { day: "numeric", month: "short", year: "numeric" })} · data collected ${fmtD(D.generated, { day: "numeric", month: "short", year: "numeric" })}`;
+
+  $("#storeChips").innerHTML = ORDER.map((k) =>
+    `<button class="chip" aria-pressed="true" data-s="${k}"><span class="dot" style="background:${cssVar(k)}"></span>${esc(S[k].name)}</button>`).join("");
+  $("#storeChips").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const k = b.dataset.s;
+    if (state.stores.has(k) && state.stores.size > 1) state.stores.delete(k); else state.stores.add(k);
+    b.setAttribute("aria-pressed", state.stores.has(k));
+    render();
+  };
+
+  const cats = [...new Set(D.offers.map((o) => o.category))].sort();
+  const opts = `<option value="">All categories</option>` + cats.map((c) => `<option>${esc(c)}</option>`).join("");
+  $("#cmpCat").innerHTML = opts; $("#allCat").innerHTML = opts;
+  $("#cmpCat").onchange = (e) => { state.cmpCat = e.target.value; renderCompare(); };
+  $("#allCat").onchange = (e) => { state.allCat = e.target.value; renderAll(); };
+  $("#cmpSearch").oninput = (e) => { state.cmpSearch = e.target.value.toLowerCase(); renderCompare(); };
+  $("#allSearch").oninput = (e) => { state.allSearch = e.target.value.toLowerCase(); renderAll(); };
+  $("#allSort").onchange = (e) => { state.allSort = e.target.value; renderAll(); };
+  segment("#cmpScope", (v) => { state.cmpScope = v; renderCompare(); });
+  segment("#promoTab", (v) => { state.promoTab = v; renderPromos(); });
+}
+function segment(sel, fn) {
+  $(sel).onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    $(sel).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    fn(b.dataset.v);
+  };
+}
+
+// ---------- comparison ----------
+function groupData(g, d) {
+  const all = offers().filter((o) => o.group === g.key);
+  const per = {};
+  for (const k of ORDER) {
+    if (!state.stores.has(k)) continue;
+    const list = all.filter((o) => o.store === k);
+    const live = list.filter((o) => activeOn(o, d) && o.unit != null).sort((a, b) => a.unit - b.unit);
+    per[k] = { best: live[0] || null, list };
+  }
+  const prices = Object.values(per).map((p) => p.best?.unit).filter((x) => x != null);
+  const min = prices.length ? Math.min(...prices) : null;
+  const max = prices.length ? Math.max(...prices) : null;
+  return { all, per, min, max, liveCount: prices.length };
+}
+
+function renderCompare() {
+  const d = state.date;
+  const cols = ORDER.filter((k) => state.stores.has(k));
+  let rows = D.groups.map((g) => ({ g, ...groupData(g, d) }))
+    .filter((r) => r.all.length)
+    .filter((r) => !state.cmpCat || r.all.some((o) => o.category === state.cmpCat))
+    .filter((r) => !state.cmpSearch || r.g.label.toLowerCase().includes(state.cmpSearch) || r.all.some((o) => o.item.toLowerCase().includes(state.cmpSearch)))
+    .filter((r) => state.cmpScope === "all" || new Set(r.all.map((o) => o.store)).size > 1);
+
+  let h = `<thead><tr><th>Item</th>${cols.map((k) => `<th><span class="dot" style="background:${cssVar(k)}"></span> ${esc(S[k].name)}</th>`).join("")}<th>Price per unit</th></tr></thead><tbody>`;
+  if (!rows.length) h += `<tr><td colspan="${cols.length + 2}" class="empty">No matching items for this filter.</td></tr>`;
+  for (const r of rows) {
+    const { g, per, min, max } = r;
+    h += `<tr class="grp" data-g="${g.key}" aria-expanded="${state.open.has(g.key)}"><td><div class="item-name"><span class="emoji">${g.emoji}</span>${esc(g.label)}</div><div class="note">${r.all.length} offer${r.all.length > 1 ? "s" : ""} · ${state.open.has(g.key) ? "▾ hide" : "▸ details"}</div></td>`;
+    for (const k of cols) {
+      const b = per[k].best;
+      if (!b) {
+        const fut = per[k].list.length ? `Offer ${per[k].list[0].from > d ? "starts " + fmtD(per[k].list[0].from) : "ended " + fmtD(per[k].list[0].to)}` : "Not on offer this week";
+        h += `<td><div class="cell none">${fut}</div></td>`; continue;
+      }
+      const isBest = r.liveCount > 1 && b.unit === min;
+      h += `<td><div class="cell ${isBest ? "best" : ""}" style="padding:${isBest ? "6px 8px" : "0"}">${addBtn(b)}
+        <div class="p">${aed(b.unit)}<span class="u">${basisLabel[b.basis] || ""}</span></div>
+        <div class="pn">${esc(b.item)} · ${esc(b.size)} · ${aed(b.price)}</div>
+        ${isBest ? `<span class="badge b-best">✓ Cheapest</span>` : ""}${badges(b, d)}
+      </div></td>`;
+    }
+    h += `<td><div class="bars">${cols.map((k) => {
+      const b = per[k].best;
+      if (!b || max == null) return `<div class="bar-row"></div>`;
+      const w = Math.max(6, (b.unit / max) * 100);
+      return `<div class="bar-row"><div class="bar" style="--c:${cssVar(k)};width:${w}%" data-tip="${esc(S[k].name)}: ${aed(b.unit)}${basisLabel[b.basis] || ""} — ${esc(b.item)} (${esc(b.size)})"></div></div>`;
+    }).join("")}</div></td></tr>`;
+    if (state.open.has(g.key)) {
+      const list = [...r.all].sort((a, b) => (a.unit ?? 1e9) - (b.unit ?? 1e9));
+      h += `<tr class="detail"><td colspan="${cols.length + 2}"><table><thead><tr><th>Store</th><th>Product</th><th>Pack</th><th>Price</th><th>Was</th><th>Per unit</th><th>Valid</th><th>Notes</th><th></th></tr></thead><tbody>${list.map((o) => `<tr>
+        <td class="d"><span class="dot" style="background:${cssVar(o.store)}"></span> ${esc(S[o.store].name)}</td>
+        <td class="d">${esc(o.item)}</td><td class="d">${esc(o.size)}</td><td class="d"><b>${aed(o.price)}</b></td>
+        <td class="d">${o.was ? `<s>${aed(o.was)}</s>` : ""}</td>
+        <td class="d">${o.unit != null ? aed(o.unit) + (basisLabel[o.basis] || "") : "–"}</td>
+        <td class="d">${fmtD(o.from)} – ${fmtD(o.to)}</td>
+        <td class="d">${esc(o.promo)} ${badges(o, d)}</td><td class="d">${addBtn(o)}</td></tr>`).join("")}</tbody></table></td></tr>`;
+    }
+  }
+  $("#cmpTable").innerHTML = h + "</tbody>";
+}
+$("#cmpTable").addEventListener("click", (e) => {
+  if (e.target.closest("[data-add]")) return;
+  const tr = e.target.closest("tr.grp"); if (!tr) return;
+  const k = tr.dataset.g;
+  state.open.has(k) ? state.open.delete(k) : state.open.add(k);
+  renderCompare();
+});
+
+// ---------- tiles ----------
+function renderTiles() {
+  const d = state.date;
+  const live = offers().filter((o) => activeOn(o, d));
+  const wins = Object.fromEntries(ORDER.map((k) => [k, 0]));
+  let compared = 0;
+  for (const g of D.groups) {
+    const r = groupData(g, d);
+    if (r.liveCount < 2) continue;
+    compared++;
+    for (const k of ORDER) if (r.per[k]?.best && r.per[k].best.unit === r.min) wins[k]++;
+  }
+  const top = [...live].filter((o) => o.save).sort((a, b) => b.save - a.save)[0];
+  const ending = live.filter((o) => daysLeft(o, d) <= 1).length;
+  let h = ORDER.filter((k) => state.stores.has(k)).map((k) => `
+    <div class="card tile"><div class="k"><span class="dot" style="background:${cssVar(k)}"></span>${esc(S[k].name)}</div>
+      <div class="v">${wins[k]} <span style="font-size:13px;font-weight:500;color:var(--ink-2)">cheapest</span></div>
+      <div class="n">of ${compared} items compared · ${live.filter((o) => o.store === k).length} offers live</div></div>`).join("");
+  h += `<div class="card tile"><div class="k">🔥 Biggest discount live</div>
+      <div class="v">${top ? "−" + top.save + "%" : "–"}</div>
+      <div class="n">${top ? esc(top.item) + " · " + esc(S[top.store].name) + " · " + aed(top.price) : ""}</div></div>`;
+  h += `<div class="card tile"><div class="k">⏱ Ending within a day</div><div class="v">${ending}</div>
+      <div class="n">offers end ${fmtD(d)} or the day after</div></div>`;
+  $("#tiles").innerHTML = h;
+}
+
+// ---------- basket ----------
+function renderBasket() {
+  const d = state.date;
+  const cols = ORDER.filter((k) => state.stores.has(k));
+  const groups = D.groups.filter((g) => ["kg", "l", "pack", "pc"].includes(g.basis));
+  $("#picks").innerHTML = groups.map((g) => `<button class="chip" aria-pressed="${state.basket.has(g.key)}" data-g="${g.key}">${g.emoji} ${esc(g.label)}</button>`).join("");
+  const tot = {}, missing = {};
+  for (const k of cols) { tot[k] = 0; missing[k] = []; }
+  let cheapest = 0; const cheapestMissing = [];
+  for (const key of state.basket) {
+    const g = D.groups.find((x) => x.key === key); if (!g) continue;
+    const r = groupData(g, d);
+    const qty = g.basis === "pc" ? 30 : 1;
+    for (const k of cols) {
+      const b = r.per[k]?.best;
+      if (b) tot[k] += b.unit * qty; else missing[k].push(g.label);
+    }
+    if (r.min != null) cheapest += r.min * qty; else cheapestMissing.push(g.label);
+  }
+  const max = Math.max(1, ...Object.values(tot), cheapest);
+  let h = `<div class="note">${state.basket.size} items · eggs counted as a tray of 30 · on ${fmtD(d, { weekday: "short", day: "numeric", month: "short" })}</div>`;
+  for (const k of cols) {
+    h += `<div class="tot-row"><div><span class="dot" style="background:${cssVar(k)}"></span> ${esc(S[k].name)}</div>
+      <div class="barwrap"><div style="--c:${cssVar(k)};width:${(tot[k] / max) * 100}%" data-tip="${esc(S[k].name)}: ${aed(tot[k])} for ${state.basket.size - missing[k].length} of ${state.basket.size} items"></div></div>
+      <div class="amt">${aed(tot[k])}</div></div>
+      ${missing[k].length ? `<div class="note" style="margin:-4px 0 6px 140px">Not on offer: ${missing[k].map(esc).join(", ")}</div>` : ""}`;
+  }
+  h += `<div class="tot-row" style="border-top:1px solid var(--line);padding-top:10px"><div><b>Split shop</b></div>
+    <div class="barwrap"><div style="--c:var(--best);width:${(cheapest / max) * 100}%"></div></div><div class="amt" style="color:var(--best)">${aed(cheapest)}</div></div>
+    <div class="note">Buying each item where it's cheapest.${cheapestMissing.length ? " No offers anywhere: " + cheapestMissing.map(esc).join(", ") : ""}</div>
+    <div class="actions"><button class="btn primary" data-basket="split">🧾 Add split shop to list</button>${cols.map((k) => `<button class="btn" data-basket="${k}"><span class="dot" style="background:${cssVar(k)}"></span> Add ${esc(S[k].name.split(" ")[0])} basket</button>`).join("")}</div>`;
+  $("#totals").innerHTML = h;
+}
+$("#totals").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-basket]"); if (!b) return;
+  const which = b.dataset.basket; let n = 0;
+  for (const key of state.basket) {
+    const g = D.groups.find((x) => x.key === key); if (!g) continue;
+    const r = groupData(g, state.date);
+    let best = null;
+    if (which === "split") { for (const k in r.per) { const o = r.per[k].best; if (o && o.unit === r.min) { best = o; break; } } }
+    else best = r.per[which]?.best;
+    if (best && !inList(best.id)) { addOffer(best, true); n++; }
+  }
+  toast(n ? `Added ${n} item${n > 1 ? "s" : ""} to your list` : "Those items are already in your list");
+  refreshAddButtons(); renderList();
+});
+$("#picks").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const k = b.dataset.g; state.basket.has(k) ? state.basket.delete(k) : state.basket.add(k);
+  renderBasket();
+});
+
+// ---------- offer cards ----------
+function card(o, d) {
+  return `<div class="card offer ${activeOn(o, d) ? "" : "expired"}" style="--c:${cssVar(o.store)}">${addBtn(o)}
+    <div class="st"><span class="dot" style="background:${cssVar(o.store)}"></span>${esc(S[o.store].name)} · ${esc(o.category)}</div>
+    <div class="nm">${esc(o.item)}</div><div class="sz">${esc(o.size)}${o.unit != null && o.basis !== "pack" ? " · " + aed(o.unit) + basisLabel[o.basis] : ""}</div>
+    <div class="pr"><b>${aed(o.price)}</b>${o.was ? `<s>${aed(o.was)}</s>` : ""}</div>
+    <div>${badges(o, d)}</div>
+    <div class="dt">${fmtD(o.from)} – ${fmtD(o.to)}${o.promo && !/^(Seasonal Delights|Lulu Savers)$/.test(o.promo) ? " · " + esc(o.promo) : ""}</div></div>`;
+}
+function renderPromos() {
+  const d = state.date;
+  let list = offers().filter((o) => activeOn(o, d));
+  if (state.promoTab === "save") list = list.filter((o) => o.save).sort((a, b) => b.save - a.save);
+  if (state.promoTab === "limited") list = list.filter((o) => o.limited).sort((a, b) => a.to.localeCompare(b.to) || (b.save || 0) - (a.save || 0));
+  if (state.promoTab === "member") list = list.filter((o) => o.member);
+  $("#promos").innerHTML = list.slice(0, 24).map((o) => card(o, d)).join("") || `<div class="empty">No promotions for this view.</div>`;
+}
+function renderAll() {
+  const d = state.date;
+  let list = offers()
+    .filter((o) => !state.allCat || o.category === state.allCat)
+    .filter((o) => !state.allSearch || (o.item + " " + o.category + " " + o.promo).toLowerCase().includes(state.allSearch));
+  const s = state.allSort;
+  list.sort((a, b) => s === "save" ? (b.save || 0) - (a.save || 0)
+    : s === "price" ? a.price - b.price
+    : s === "end" ? a.to.localeCompare(b.to)
+    : a.category.localeCompare(b.category) || a.item.localeCompare(b.item));
+  $("#allOffers").innerHTML = list.map((o) => card(o, d)).join("") || `<div class="empty">No offers match.</div>`;
+}
+
+function renderFlyers() {
+  $("#flyers").innerHTML = ORDER.map((k) => `<div class="card flyer" style="--c:${cssVar(k)}">
+    <h3><span class="dot" style="background:${cssVar(k)}"></span>${esc(S[k].name)}</h3>
+    <div class="note">${esc(S[k].branch)} · <a href="${esc(S[k].source)}" target="_blank" rel="noopener">source</a> · ${D.offers.filter((o) => o.store === k).length} offers captured</div>
+    <ul>${S[k].flyers.map((f) => `<li><b>${esc(f.name)}</b> · ${fmtD(f.from)} – ${fmtD(f.to)}${f.note ? `<br>${esc(f.note)}` : ""}</li>`).join("")}</ul></div>`).join("");
+  $("#foot").innerHTML = `Prices transcribed from each store's published flyer for the week; flyers are images, so a few items may be read imperfectly — check the store before you travel. Offers are valid while stocks last and may carry per-customer limits. “Member price” = Lulu Happiness or Safari Club Card price.`;
+}
+
+function render() {
+  $("#dateNote").textContent = `Showing offers valid on ${fmtD(state.date, { weekday: "long", day: "numeric", month: "short" })}`;
+  renderTiles(); renderCompare(); renderBasket(); renderPromos(); renderAll();
+  if (typeof renderList === "function" && LIST) renderList();
+}
+
+// tooltip
+const tip = $("#tip");
+document.addEventListener("mousemove", (e) => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = "block";
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - 290) + "px"; tip.style.top = e.clientY + 14 + "px";
+});
+
+// ================= shopping list =================
+const LKEY = "shopper.list.v1";
+let LIST = (() => { try { return JSON.parse(localStorage.getItem(LKEY)) || { items: [], notes: "" }; } catch { return { items: [], notes: "" }; } })();
+const STORE_OPTS = [...ORDER, "any"];
+const storeName = (k) => k === "any" ? "Any store" : S[k]?.name || k;
+function inList(id) { return LIST.items.some((i) => i.id === id); }
+function saveList() { try { localStorage.setItem(LKEY, JSON.stringify(LIST)); } catch {} $("#listCount").textContent = LIST.items.filter((i) => !i.done).length; }
+function addOffer(o, quiet) {
+  if (inList(o.id)) return;
+  LIST.items.push({ id: o.id, store: o.store, name: o.item, size: o.size, price: o.price, to: o.to, qty: 1, done: false, note: "" });
+  saveList();
+  if (!quiet) toast(`Added ${o.item} · ${S[o.store].name}`);
+}
+function toggleOffer(id) {
+  const o = D.offers.find((x) => x.id === id);
+  if (inList(id)) { LIST.items = LIST.items.filter((i) => i.id !== id); saveList(); toast("Removed from list"); }
+  else if (o) addOffer(o);
+  refreshAddButtons(); renderList();
+}
+function refreshAddButtons() {
+  document.querySelectorAll("[data-add]").forEach((b) => {
+    const on = inList(b.dataset.add);
+    b.setAttribute("aria-pressed", on); b.textContent = on ? "✓" : "+";
+    b.title = on ? "In your shopping list — click to remove" : "Add to shopping list";
+  });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-add]"); if (b) toggleOffer(b.dataset.add);
+});
+
+function listGroups() {
+  return STORE_OPTS.map((k) => ({ k, items: LIST.items.filter((i) => i.store === k) })).filter((g) => g.items.length);
+}
+const lineTotal = (i) => i.price != null ? i.price * i.qty : 0;
+function renderList() {
+  const groups = listGroups();
+  $("#listSub").textContent = `${LIST.items.length} item${LIST.items.length === 1 ? "" : "s"} · ${LIST.items.filter((i) => i.done).length} ticked · prices for ${fmtD(state.date, { weekday: "short", day: "numeric", month: "short" })}`;
+  $("#listBody").innerHTML = groups.length ? groups.map((g) => {
+    const sub = g.items.reduce((a, i) => a + lineTotal(i), 0);
+    return `<div class="lgroup"><h3><span><span class="dot" style="background:${g.k === "any" ? "var(--ink-3)" : cssVar(g.k)}"></span> ${esc(storeName(g.k))}</span><span class="sub note">${sub ? aed(sub) : ""}</span></h3>
+      ${g.items.map((i) => {
+        const ended = i.to && i.to < state.date;
+        return `<div class="litem ${i.done ? "done" : ""}" data-li="${esc(i.id)}">
+        <input type="checkbox" ${i.done ? "checked" : ""} aria-label="Bought ${esc(i.name)}" data-act="done">
+        <div><div class="nm">${esc(i.name)}</div><div class="meta">${[i.size, i.price != null ? aed(i.price) + " each" : "", ended ? "⚠ offer ended " + fmtD(i.to) : i.to ? "offer till " + fmtD(i.to) : ""].filter(Boolean).map(esc).join(" · ")}</div></div>
+        <div style="display:flex;gap:4px;align-items:center"><span class="qty"><button data-act="dec" aria-label="Less">−</button><span>${i.qty}</span><button data-act="inc" aria-label="More">+</button></span>
+          <button class="rm" data-act="rm" aria-label="Remove ${esc(i.name)}">✕</button></div>
+        <input class="note-in" data-act="note" value="${esc(i.note)}" placeholder="Add a note (brand, size, for whom…)" aria-label="Note for ${esc(i.name)}">
+      </div>`; }).join("")}</div>`;
+  }).join("") : `<div class="empty">Your list is empty.<br>Tap <b>+</b> on any offer or price to add it, or add your own item above.</div>`;
+  $("#listTotal").textContent = aed(LIST.items.reduce((a, i) => a + lineTotal(i), 0));
+  if (document.activeElement !== $("#listNotes")) $("#listNotes").value = LIST.notes || "";
+  saveList();
+}
+$("#listBody").addEventListener("click", (e) => {
+  const act = e.target.dataset.act; const row = e.target.closest("[data-li]"); if (!act || !row) return;
+  const it = LIST.items.find((i) => i.id === row.dataset.li); if (!it) return;
+  if (act === "inc") it.qty++;
+  if (act === "dec") it.qty = Math.max(1, it.qty - 1);
+  if (act === "done") it.done = e.target.checked;
+  if (act === "rm") LIST.items = LIST.items.filter((i) => i !== it);
+  if (act === "note") return;
+  renderList(); refreshAddButtons();
+});
+$("#listBody").addEventListener("input", (e) => {
+  if (e.target.dataset.act !== "note") return;
+  const it = LIST.items.find((i) => i.id === e.target.closest("[data-li]").dataset.li);
+  if (it) { it.note = e.target.value; saveList(); }
+});
+$("#listNotes").addEventListener("input", (e) => { LIST.notes = e.target.value; saveList(); });
+$("#ownStore").innerHTML = STORE_OPTS.map((k) => `<option value="${k}" ${k === "any" ? "selected" : ""}>${esc(storeName(k))}</option>`).join("");
+$("#addOwn").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("#ownName").value.trim(); if (!name) return;
+  LIST.items.push({ id: "own-" + Date.now(), store: $("#ownStore").value, name, size: "", price: null, to: null, qty: 1, done: false, note: "" });
+  $("#ownName").value = ""; renderList();
+});
+function openList() { document.body.classList.add("list-open"); renderList(); setTimeout(() => $("#ownName").focus(), 260); }
+function closeList() { document.body.classList.remove("list-open"); $("#openList").focus(); }
+$("#openList").onclick = openList; $("#closeList").onclick = closeList; $("#scrim").onclick = closeList;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("list-open")) closeList(); });
+
+function listText() {
+  const lines = [`shopperScout shopping list — ${fmtD(state.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · Sharjah, Muweilah`, ""];
+  for (const g of listGroups()) {
+    lines.push(storeName(g.k));
+    for (const i of g.items) lines.push(`${i.done ? "[x]" : "[ ]"} ${i.qty} × ${i.name}${i.size ? " " + i.size : ""}${i.price != null ? " — " + aed(i.price * i.qty) : ""}${i.note ? " (" + i.note + ")" : ""}`);
+    lines.push("");
+  }
+  lines.push(`Estimated total: ${aed(LIST.items.reduce((a, i) => a + lineTotal(i), 0))}`);
+  if (LIST.notes) lines.push("", "Notes: " + LIST.notes);
+  return lines.join("\n");
+}
+$("#copyList").onclick = async () => {
+  try { await navigator.clipboard.writeText(listText()); toast("List copied — paste it into WhatsApp or Notes"); }
+  catch { const t = document.createElement("textarea"); t.value = listText(); document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); toast("List copied"); }
+};
+if (navigator.share) { $("#shareList").hidden = false; $("#shareList").onclick = () => navigator.share({ title: "Shopping list", text: listText() }).catch(() => {}); }
+$("#clearList").onclick = () => {
+  if (!LIST.items.length || !confirm("Clear the whole shopping list?")) return;
+  LIST = { items: [], notes: "" }; renderList(); refreshAddButtons();
+};
+$("#printList").onclick = () => {
+  const groups = listGroups();
+  $("#printSheet").innerHTML = `<h1>${document.querySelector("h1 .logo").outerHTML.replace("class=\"logo\"", "style=\"width:26pt;height:26pt;vertical-align:middle;margin-right:6pt\"")}Shopping list</h1><div class="n">shopperScout · Grocery Offers Compare</div>
+    <div class="n">${fmtD(state.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · Sharjah, Muweilah · ${LIST.items.length} items · est. ${aed(LIST.items.reduce((a, i) => a + lineTotal(i), 0))}</div>
+    ${groups.map((g) => `<h2>${esc(storeName(g.k))}</h2><table>${g.items.map((i) => `<tr>
+      <td style="width:20pt"><span class="box"></span></td><td style="width:28pt">${i.qty} ×</td>
+      <td><b>${esc(i.name)}</b> ${esc(i.size)}${i.note ? `<div class="n">${esc(i.note)}</div>` : ""}</td>
+      <td class="r">${i.price != null ? aed(i.price * i.qty) : ""}</td></tr>`).join("")}</table>`).join("") || "<p>No items yet.</p>"}
+    <div class="notes"><b>Notes</b>\n${esc(LIST.notes || "")}</div>`;
+  window.print();
+};
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+
+// ================= agent room =================
+const ROSTER = [
+  { id: "lulu", name: "Layla", role: "Lulu scout", store: "lulu", em: "🛰️" },
+  { id: "nesto", name: "Nasser", role: "Nesto scout", store: "nesto", em: "🛰️" },
+  { id: "safari", name: "Sara", role: "Safari scout", store: "safari", em: "🛰️" },
+  { id: "reader", name: "Rafi", role: "Flyer reader", em: "📖" },
+  { id: "analyst", name: "Ana", role: "Price analyst", em: "📊" },
+  { id: "reporter", name: "Rhea", role: "Report writer", em: "📝" },
+];
+const STAGES = [
+  { label: "1 · Scout", ids: ["lulu", "nesto", "safari"] },
+  { label: "2 · Read", ids: ["reader"] },
+  { label: "3 · Compare", ids: ["analyst"] },
+  { label: "4 · Report", ids: ["reporter"] },
+];
+const IDLE = {
+  lulu: "Finds Lulu Muweilah catalogues on wowdeals", nesto: "Checks Nesto's offer API for Sharjah branches",
+  safari: "Finds the Safari Sharjah flyer PDF", reader: "Turns flyer pages into item + price rows",
+  analyst: "Matches like-for-like items and works out unit prices", reporter: "Publishes the comparison report",
+};
+const AG = { live: false, running: false, st: {}, feed: [], started: null, userRun: false };
+const STATUS_TXT = { idle: "Idle", queued: "Queued", working: "Working", done: "Done", warn: "Needs a look", error: "Error" };
+function resetAgents() { for (const a of ROSTER) AG.st[a.id] = { status: "idle", task: IDLE[a.id], progress: 0, logs: [] }; }
+resetAgents();
+
+function renderAgents() {
+  $("#stages").innerHTML = STAGES.map((st, i) => `<div class="stage"><div class="lbl"><span>${st.label}</span>${i < STAGES.length - 1 ? '<span class="arrow" aria-hidden="true">→</span>' : ""}</div>
+    ${st.ids.map((id) => {
+      const a = ROSTER.find((r) => r.id === id), s = AG.st[id];
+      const c = a.store ? cssVar(a.store) : "var(--ink-2)";
+      return `<article class="agent ${s.status}" style="--c:${c}" aria-label="${a.name}, ${a.role}: ${STATUS_TXT[s.status]}">
+        <div class="avatar" aria-hidden="true">${a.name[0]}<span class="em">${a.em}</span></div>
+        <div><div class="a-name">${a.name} <span class="pill ${s.status}">${STATUS_TXT[s.status]}</span></div><div class="a-role">${a.role}</div></div>
+        <div class="a-body"><div class="a-task">${esc(s.task)}</div>
+          <div class="prog"><div style="width:${Math.round((s.progress || 0) * 100)}%"></div></div>
+          <ul class="a-log">${s.logs.slice(-3).map((l) => `<li title="${esc(l)}">› ${esc(l)}</li>`).join("")}</ul></div>
+      </article>`; }).join("")}</div>`).join("");
+  $("#feedCount").textContent = AG.feed.length;
+  $("#feed").innerHTML = AG.feed.map((f) => `<li><span class="t">${f.t}</span><span class="who" style="color:${f.c}">${f.who}</span>${esc(f.msg)}</li>`).join("");
+  $("#feed").scrollTop = 1e6;
+  const btn = $("#runBtn");
+  btn.disabled = !AG.live || AG.running;
+  btn.textContent = AG.running ? "⏳ Scouts working…" : "▶ Run scout job";
+}
+let raf = 0;
+const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderAgents(); }); };
+const clock = (t) => new Date(t * 1000).toLocaleTimeString("en-GB");
+
+function applyEvent(ev) {
+  if (ev.agent === "job") {
+    if (ev.status === "working") { resetAgents(); AG.feed = []; AG.running = true; AG.started = ev.t; }
+    if (ev.status === "done" || ev.status === "error") {
+      AG.running = false;
+      const secs = Math.round(ev.t - (AG.started || ev.t));
+      const r = ev.result;
+      $("#roomMeta").textContent = ev.status === "done"
+        ? `Last job finished ${clock(ev.t)} in ${secs}s · ${r.flyers} flyers found · ${r.offers} offers · ${r.multi} items in 2+ stores${r.pending ? ` · ${r.pending} new flyer(s) still to read` : ""}`
+        : ev.task;
+      if (AG.userRun && ev.status === "done") reloadData();
+    }
+    AG.feed.push({ t: clock(ev.t), who: "Job", c: "var(--ink)", msg: ev.task });
+    return schedule();
+  }
+  const s = AG.st[ev.agent]; if (!s) return;
+  const a = ROSTER.find((r) => r.id === ev.agent);
+  if (ev.status) s.status = ev.status;
+  if (ev.progress != null) s.progress = ev.progress;
+  if (ev.task) { s.task = ev.task; if (ev.status !== "queued") AG.feed.push({ t: clock(ev.t), who: a.name, c: a.store ? cssVar(a.store) : "var(--ink-2)", msg: ev.task }); }
+  if (ev.log) { s.logs.push(ev.log); AG.feed.push({ t: clock(ev.t), who: a.name, c: a.store ? cssVar(a.store) : "var(--ink-2)", msg: ev.log }); }
+  schedule();
+}
+function listen() {
+  if (AG.es) AG.es.close();
+  const es = new EventSource("/api/events"); AG.es = es;
+  es.onmessage = (m) => applyEvent(JSON.parse(m.data));
+  es.addEventListener("end", () => { es.close(); AG.es = null; });
+  es.onerror = () => { es.close(); AG.es = null; if (AG.running) { AG.running = false; $("#roomMeta").textContent = "Lost contact with the app server."; schedule(); } };
+}
+async function runJob() {
+  AG.userRun = true;
+  const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ location: [$("#country").value, $("#emirate").value, $("#area").value] }) });
+  const j = await r.json();
+  if (!r.ok) { toast(j.error || "Could not start"); return; }
+  AG.running = true; schedule(); listen();
+  $("#feedWrap").open = true;
+}
+$("#runBtn").onclick = runJob;
+function reloadData() {
+  const sc = document.createElement("script");
+  sc.src = "data.js?t=" + Date.now();
+  sc.onload = () => {
+    D = window.OFFERS; S = D.stores;
+    $("#weekLabel").textContent = `Sharjah · Muweilah · Offers for ${fmtD(D.week.from)} – ${fmtD(D.week.to, { day: "numeric", month: "short", year: "numeric" })} · report built ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} today`;
+    renderFlyers(); render(); toast("Report updated by the scout team");
+    sc.remove();
+  };
+  document.head.append(sc);
+}
+async function initAgents() {
+  try {
+    if (location.protocol === "file:") throw 0;
+    const r = await fetch("/api/agents", { cache: "no-store" }); if (!r.ok) throw 0;
+    const j = await r.json();
+    AG.live = true; AG.running = j.running;
+    if (j.last_run) $("#roomMeta").textContent = `Last scout job ${new Date(j.last_run.at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${j.last_run.flyers.length} flyers found${j.last_run.pending.length ? ` · ${j.last_run.pending.length} waiting to be read` : ""}`;
+    listen();
+  } catch {
+    $("#roomNote").innerHTML = `<div class="offline">This is a saved copy of the report. To run the scouts live, start the app with <code>python3 app.py</code> in the shopper folder and open <code>http://127.0.0.1:8765</code>.</div>`;
+  }
+  renderAgents();
+}
+
+initControls(); renderFlyers(); render(); renderList(); initAgents();
+</script>
+</body>
+</html>

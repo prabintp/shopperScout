@@ -1,0 +1,43 @@
+{
+ "lulu-274897": {
+  "store": "lulu",
+  "name": "Seasonal Delights",
+  "rows": 98,
+  "read": "2026-12-18T13:00:00",
+  "note": "hand-transcribed, grocery pages"
+ },
+ "lulu-273557": {
+  "store": "lulu",
+  "name": "Lulu Savers",
+  "rows": 0,
+  "read": "2026-12-18T13:00:00",
+  "note": "included in lulu.psv"
+ },
+ "lulu-275348": {
+  "store": "lulu",
+  "name": "Happiness Week",
+  "rows": 0,
+  "read": "2026-12-18T13:00:00",
+  "note": "member points offers, skimmed"
+ },
+ "lulu-272723": {
+  "store": "lulu",
+  "name": "40% OFF",
+  "rows": 0,
+  "read": "2026-12-18T13:00:00",
+  "note": "dishwasher tablets only"
+ },
+ "safari-2893bd016d": {
+  "store": "safari",
+  "name": "Merry Christmas Gift Grab",
+  "rows": 149,
+  "read": "2026-12-18T13:00:00"
+ },
+ "nesto-47086": {
+  "store": "nesto",
+  "name": "CRAZY FIGURES DEALS NESTO NPT",
+  "rows": 169,
+  "read": "2026-12-18T14:30:00",
+  "note": "National Paint branch, 1.5 km from Muweilah"
+ }
+}
